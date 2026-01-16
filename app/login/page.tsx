@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { toast } from "sonner"
-import { Controller, useForm } from "react-hook-form"
-import * as z from "zod"
+import * as React from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Controller, useForm } from "react-hook-form";
+import * as z from "zod";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,33 +14,24 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  InputGroupTextarea,
-} from "@/components/ui/input-group"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const formSchema = z.object({
-  title: z
+  username: z
     .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-  description: z
-    .string()
-    .min(20, "Description must be at least 20 characters.")
-    .max(100, "Description must be at most 100 characters."),
-})
-
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Email no valido")
+    .nonempty("El correo es requerido"),
+  password: z.string().nonempty("La contraseña es requerida"),
+});
 
 function onSubmit(data: z.infer<typeof formSchema>) {
   toast("You submitted the following values:", {
@@ -56,21 +47,22 @@ function onSubmit(data: z.infer<typeof formSchema>) {
     style: {
       "--border-radius": "calc(var(--radius)  + 4px)",
     } as React.CSSProperties,
-  })
+  });
 }
-
 
 export default function Login() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      title: "",
-      description: "",
+      username: "",
+      password: "",
     },
   });
 
+  const passwordRef = React.useRef<HTMLInputElement>(null);
+
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log({data})
+    console.log({ data });
     toast("You submitted the following values:", {
       description: (
         <pre className="bg-code text-code-foreground mt-2 w-[320px] overflow-x-auto rounded-md p-4">
@@ -84,36 +76,35 @@ export default function Login() {
       style: {
         "--border-radius": "calc(var(--radius)  + 4px)",
       } as React.CSSProperties,
-    })
+    });
   };
 
-  return <div className="flex w-1/3 min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <section className="flex flex-col min-h-1/2 w-4/5 justify-center items-center p-8 space-y-4 shadow-md">
-        <h1 className="font-bold">Iniciar Sesión</h1>
-
-        <Card className="w-full sm:max-w-md">
+  return (
+    <div className="flex w-full min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+      <section className="flex flex-col min-h-1/2 w-4/5 justify-center items-center p-8 space-y-4">
+        <Card className="w-11/12 sm:max-w-md">
           <CardHeader>
-            <CardTitle>Bug Report</CardTitle>
+            <CardTitle>Iniciar Sesión</CardTitle>
             <CardDescription>
-              Help us improve by reporting bugs you encounter.
+              Ingrese sus credenciales para iniciar sesión.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
               <FieldGroup>
                 <Controller
-                  name="title"
+                  name="username"
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="form-rhf-demo-title">
-                        Bug Title
+                      <FieldLabel htmlFor="form-rhf-demo-username">
+                        Correo Institucional
                       </FieldLabel>
                       <Input
                         {...field}
-                        id="form-rhf-demo-title"
+                        id="form-rhf-demo-username"
                         aria-invalid={fieldState.invalid}
-                        placeholder="Login button not working on mobile"
+                        placeholder="correo@ejemplo.com"
                         autoComplete="off"
                       />
                       {fieldState.invalid && (
@@ -123,57 +114,67 @@ export default function Login() {
                   )}
                 />
                 <Controller
-                  name="description"
+                  name="password"
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="form-rhf-demo-description">
-                        Description
+                      <FieldLabel htmlFor="form-rhf-demo-password">
+                        Contraseña
                       </FieldLabel>
-                      <InputGroup>
-                        <InputGroupTextarea
-                          {...field}
-                          id="form-rhf-demo-description"
-                          placeholder="I'm having an issue with the login button on mobile."
-                          rows={6}
-                          className="min-h-24 resize-none"
-                          aria-invalid={fieldState.invalid}
-                        />
-                        <InputGroupAddon align="block-end">
-                          <InputGroupText className="tabular-nums">
-                            {field.value.length}/100 characters
-                          </InputGroupText>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      <FieldDescription>
-                        Include steps to reproduce, expected behavior, and what
-                        actually happened.
-                      </FieldDescription>
+                      <Input
+                        {...field}
+                        id="form-rhf-demo-password"
+                        type="password"
+                        aria-invalid={fieldState.invalid}
+                        placeholder="••••••••"
+                        ref={passwordRef}
+                      />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}
                     </Field>
                   )}
                 />
+                <div className="flex items-center gap-3">
+                  <Checkbox
+                    id="show-password-checkbox"
+                    onCheckedChange={() => {
+                      // Toggle password visibility
+                      if (passwordRef.current) {
+                        if (passwordRef.current.type === "password") {
+                          passwordRef.current.type = "text";
+                        } else {
+                          passwordRef.current.type = "password";
+                        }
+                      }
+                    }}
+                  ></Checkbox>
+                  <Label htmlFor="show-password-checkbox">
+                    Mostrar Contraseña
+                  </Label>
+                </div>
               </FieldGroup>
             </form>
           </CardContent>
-          <CardFooter>
-            <Field orientation="horizontal">
-              <Button type="button" variant="outline" onClick={() => form.reset()}>
-                Reset
-              </Button>
-              <Button type="submit" form="form-rhf-demo">
-                Submit
-              </Button>
-            </Field>
+          <CardFooter className="w-full flex-row-reverse items-center justify-evenly">
+            <Button
+              type="submit"
+              form="form-rhf-demo"
+              className="min-w-fit w-fit bg-blue-950 hover:bg-blue-800 text-white"
+            >
+              Iniciar Sesión
+            </Button>
+            <Button
+              type="submit"
+              form="form-rhf-demo"
+              className="min-w-fit w-fit bg-white hover:bg-gray-100 text-black border border-blue-950 "
+            >
+              Registrarse
+            </Button>
           </CardFooter>
         </Card>
-
-
       </section>
-    <div>
-      
+      <section className="h-screen w-full bg-[url('/RUSB.png')] bg-cover bg-center bg-no-repeat"></section>
     </div>
-    </div>
+  );
 }
