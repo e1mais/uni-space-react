@@ -8,7 +8,6 @@ import * as z from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
@@ -61,6 +60,12 @@ export default function Login() {
 
   const passwordRef = React.useRef<HTMLInputElement>(null);
 
+  const handleCheckBoxChange = (checked: boolean) => {
+    if (passwordRef.current) {
+      passwordRef.current.type = checked ? "text" : "password";
+    }
+  };
+
   const onSubmit = (data: z.infer<typeof formSchema>) => {
     console.log({ data });
     toast("You submitted the following values:", {
@@ -82,15 +87,19 @@ export default function Login() {
   return (
     <div className="flex w-full min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <section className="flex flex-col min-h-1/2 w-4/5 justify-center items-center p-8 space-y-4">
-        <Card className="w-11/12 sm:max-w-md">
+        <div className="text-card-foreground flex flex-col gap-6 rounded-2xl border py-12 w-11/12 sm:max-w-md">
           <CardHeader>
-            <CardTitle>Iniciar Sesión</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-center">Iniciar Sesión</CardTitle>
+            <CardDescription className="text-center">
               Ingrese sus credenciales para iniciar sesión.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form id="form-rhf-demo" onSubmit={form.handleSubmit(onSubmit)}>
+            <form
+              id="form-rhf-demo"
+              className="pl-5 pr-5 pt-2"
+              onSubmit={form.handleSubmit(onSubmit)}
+            >
               <FieldGroup>
                 <Controller
                   name="username"
@@ -118,7 +127,10 @@ export default function Login() {
                   control={form.control}
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="form-rhf-demo-password">
+                      <FieldLabel
+                        className="font-thin text-sm"
+                        htmlFor="form-rhf-demo-password"
+                      >
                         Contraseña
                       </FieldLabel>
                       <Input
@@ -135,28 +147,21 @@ export default function Login() {
                     </Field>
                   )}
                 />
-                <div className="flex items-center gap-3">
-                  <Checkbox
-                    id="show-password-checkbox"
-                    onCheckedChange={() => {
-                      // Toggle password visibility
-                      if (passwordRef.current) {
-                        if (passwordRef.current.type === "password") {
-                          passwordRef.current.type = "text";
-                        } else {
-                          passwordRef.current.type = "password";
-                        }
-                      }
-                    }}
-                  ></Checkbox>
-                  <Label htmlFor="show-password-checkbox">
-                    Mostrar Contraseña
-                  </Label>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="show-password-checkbox"
+                      onCheckedChange={handleCheckBoxChange}
+                    ></Checkbox>
+                    <Label htmlFor="show-password-checkbox">
+                      Mostrar Contraseña
+                    </Label>
+                  </div>
                 </div>
               </FieldGroup>
             </form>
           </CardContent>
-          <CardFooter className="w-full flex-row-reverse items-center justify-evenly">
+          <CardFooter className="w-full flex-row-reverse items-center justify-evenly pb-8">
             <Button
               type="submit"
               form="form-rhf-demo"
@@ -172,9 +177,15 @@ export default function Login() {
               Registrarse
             </Button>
           </CardFooter>
-        </Card>
+          <a
+            href="#"
+            className="text-center text-gray-400 hover:text-blue-950 underline text-sm"
+          >
+            ¿Olvidaste tu contraseña?
+          </a>
+        </div>
       </section>
-      <section className="h-screen w-full bg-[url('/RUSB.png')] bg-cover bg-center bg-no-repeat"></section>
+      <section className="hidden lg:block h-screen w-full bg-[url('/RUSB.png')] bg-cover bg-center bg-no-repeat"></section>
     </div>
   );
 }
