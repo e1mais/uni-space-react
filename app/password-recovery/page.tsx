@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,8 +19,17 @@ import {
 } from "@/components/ui/input-otp";
 import { RefreshCwIcon } from "lucide-react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { toast } from "sonner";
 
 export default function InputOTPForm() {
+  const [otp, setOtp] = useState("");
+
+  const handleOtpSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    toast.success(`Código de verificación ingresado: ${otp}`, {
+      description: "¡Código verificado exitosamente!",
+    });
+  };
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <section className="invisible md:visible flex items-center justify-center h-screen w-full bg-[url('/RUSB.png')] bg-cover bg-center bg-no-repeat blur-xl"></section>
@@ -49,6 +59,8 @@ export default function InputOTPForm() {
               maxLength={6}
               id="otp-verification"
               pattern={REGEXP_ONLY_DIGITS}
+              value={otp}
+              onChange={(value) => setOtp(value)}
               required
             >
               <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
@@ -72,7 +84,7 @@ export default function InputOTPForm() {
         </CardContent>
         <CardFooter>
           <Field>
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" onClick={handleOtpSubmit}>
               Verificar
             </Button>
             <div className="text-muted-foreground text-sm">
